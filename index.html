@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Viewboard — 이번 주 한국 YouTube</title>
+    <meta name="description" content="최근 7일 한국 YouTube 인기 동영상, 구독자 급상승 채널, 카테고리별 통계." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="#top" aria-label="Viewboard 홈"><span class="brand-mark" aria-hidden="true"></span>Viewboard</a>
+        <nav class="nav-links" aria-label="섹션">
+          <a href="#videos">인기 동영상</a>
+          <a href="#channels">급상승 채널</a>
+          <a href="#stats">통계</a>
+        </nav>
+        <span class="nav-meta" id="nav-meta"></span>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <p class="eyebrow" id="hero-eyebrow"></p>
+        <h1>이번 주, 한국이<br />가장 많이 본 것.</h1>
+        <p class="lede">최근 7일 조회수로 줄 세운 인기 동영상과, 구독자가 가장 빠르게 늘어난 채널.</p>
+        <div class="hero-figure">
+          <div class="hero-value" id="hero-value"></div>
+          <div class="hero-caption" id="hero-caption"></div>
+        </div>
+        <div class="tiles" id="tiles"></div>
+      </section>
+
+      <section class="band" id="videos">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>주간 인기 동영상</h2>
+            <p>지난 7일 동안 쌓인 조회수 기준. 순위 옆 화살표는 지난주 대비 변화입니다.</p>
+          </div>
+          <article class="feature" id="feature"></article>
+          <div class="filters" role="toolbar" aria-label="동영상 필터">
+            <div class="chips" id="cat-chips"></div>
+            <div class="segmented" id="format-seg" role="radiogroup" aria-label="형식">
+              <button role="radio" aria-checked="true" data-format="all">전체</button>
+              <button role="radio" aria-checked="false" data-format="long">동영상</button>
+              <button role="radio" aria-checked="false" data-format="shorts">Shorts</button>
+            </div>
+          </div>
+          <ol class="ranking" id="ranking"></ol>
+          <button class="more" id="more">더 보기</button>
+          <aside class="ad" aria-label="광고">
+            <a href="#" class="ad-link" onclick="return false">
+              <img src="/ads/earbuds.jpg" alt="흰색 무선 이어폰과 충전 케이스" loading="lazy" width="1800" height="600" />
+              <div class="ad-copy">
+                <span class="ad-kicker">Lull Buds 2</span>
+                <strong>조용함이<br />더 선명해졌다.</strong>
+                <span class="ad-cta">자세히 보기 ›</span>
+              </div>
+            </a>
+            <span class="ad-label">광고 · 샘플</span>
+          </aside>
+        </div>
+      </section>
+
+      <section class="band plain" id="channels">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>구독자 급상승 채널</h2>
+            <p>7일 동안 늘어난 구독자 수. 선은 하루하루의 증가량입니다.</p>
+          </div>
+          <div class="channel-grid" id="channel-grid"></div>
+          <aside class="ad" aria-label="광고">
+            <a href="#" class="ad-link" onclick="return false">
+              <img src="/ads/coffee.jpg" alt="얼음이 든 콜드브루 커피와 원두" loading="lazy" width="1800" height="600" />
+              <div class="ad-copy">
+                <span class="ad-kicker">Daybrew 콜드브루</span>
+                <strong>아침을 천천히,<br />14시간 우려낸 한 잔.</strong>
+                <span class="ad-cta">첫 구매 20% 할인 ›</span>
+              </div>
+            </a>
+            <span class="ad-label">광고 · 샘플</span>
+          </aside>
+        </div>
+      </section>
+
+      <section class="band" id="stats">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>한 주를 숫자로</h2>
+            <p>상위 50개 동영상의 조회수를 날짜·카테고리·형식별로 나눠 봤습니다.</p>
+          </div>
+          <div class="stat-grid">
+            <figure class="panel wide">
+              <figcaption><h3>일별 조회수</h3><p id="daily-sub"></p></figcaption>
+              <div class="chart-box tall"><canvas id="daily-chart" aria-label="일별 조회수 선 그래프" role="img"></canvas></div>
+              <details class="table-view"><summary>표로 보기</summary><table id="daily-table"></table></details>
+            </figure>
+            <figure class="panel">
+              <figcaption><h3>카테고리별 조회수</h3><p>상위 50개 동영상 합계</p></figcaption>
+              <div class="chart-box cat"><canvas id="cat-chart" aria-label="카테고리별 조회수 막대 그래프" role="img"></canvas></div>
+              <details class="table-view"><summary>표로 보기</summary><table id="cat-table"></table></details>
+            </figure>
+            <figure class="panel">
+              <figcaption><h3>동영상 vs Shorts</h3><p>조회수 비중</p></figcaption>
+              <div id="format-split"></div>
+              <dl class="facts" id="format-facts"></dl>
+              <details class="table-view"><summary>표로 보기</summary><table id="format-table"></table></details>
+            </figure>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-inner">
+        <p id="foot-note"></p>
+        <p class="foot-small">Viewboard는 YouTube 및 Google과 관련이 없는 개인 프로젝트입니다.</p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
