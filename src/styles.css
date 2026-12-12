@@ -203,6 +203,32 @@ h1 { margin: 0; font-size: clamp(44px, 7vw, 80px); line-height: 1.05; font-weigh
 .music-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
 .music-btn[aria-pressed="true"] { color: var(--link); border-color: currentColor; }
 
+/* real data: thumbnails, avatars, links */
+.thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.avatar { overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+a.feature-thumb, .row > a { display: block; }
+.row-title a, .feature-title a, .channel-name a { color: inherit; text-decoration: none; }
+.row-title a:hover, .feature-title a:hover, .channel-name a:hover { color: var(--link); }
+.badge.live { color: var(--up, #006c10); border-color: currentColor; background: transparent; }
+.chart-empty { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; text-align: center; min-height: 220px; color: var(--ink-2); font-size: 15px; line-height: 1.6; background: var(--band); border-radius: 12px; }
+.chart-empty small { color: var(--ink-3); font-size: 12px; }
+
+/* auth (Slack via Supabase) */
+#auth-slot { display: inline-flex; }
+.auth-btn { display: inline-flex; align-items: center; gap: 5px; border: 0; background: var(--ink); color: var(--page); font: inherit; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.auth-btn:disabled { opacity: 0.45; cursor: default; }
+.auth-menu { position: relative; }
+.auth-avatar { width: 28px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 50%; overflow: hidden; background: var(--band); color: var(--ink); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; display: grid; place-items: center; }
+.auth-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.auth-pop { position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgb(0 0 0 / 0.14); padding: 6px; z-index: 40; }
+.auth-who { display: grid; gap: 2px; padding: 10px 10px 12px; border-bottom: 1px solid var(--line); margin-bottom: 6px; font-size: 13px; }
+.auth-who span { color: var(--ink-2); font-size: 12px; }
+.auth-pop button { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13px; padding: 9px 10px; border-radius: 9px; cursor: pointer; text-align: left; }
+.auth-pop button:hover { background: var(--band); }
+.toast { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); z-index: 50; background: var(--ink); color: var(--page); font-size: 14px; padding: 10px 16px; border-radius: 999px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.18); animation: toast-in 0.25s ease; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, -6px); } }
+
 /* Suno embed dock */
 .music-dock { position: fixed; right: 20px; bottom: 20px; z-index: 30; width: 340px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.14); overflow: hidden; }
 .music-dock[hidden] { display: none; }
