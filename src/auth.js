@@ -94,7 +94,7 @@ export function setupAuth(slot, refreshIcons) {
   });
 }
 
-function toast(msg) {
+export function toast(msg) {
   const el = document.createElement("div");
   el.className = "toast";
   el.setAttribute("role", "status");

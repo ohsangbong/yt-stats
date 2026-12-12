@@ -1,16 +1,17 @@
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./styles.css";
-import { createIcons, Music2, Gamepad2, Trophy, ChefHat, GraduationCap, Camera, Newspaper, Clapperboard, ArrowUp, ArrowDown, Minus, X, LogIn, LogOut, Play } from "lucide";
+import { createIcons, Music2, Gamepad2, Trophy, ChefHat, GraduationCap, Camera, Newspaper, Clapperboard, ArrowUp, ArrowDown, Minus, X, LogIn, LogOut, Play, RefreshCw } from "lucide";
 import { getDashboard } from "./data/source.js";
 import { compact, full, pct, signed } from "./format.js";
 import { drawDaily, drawCategories } from "./charts.js";
 import { setupMusic } from "./music.js";
-import { setupAuth } from "./auth.js";
+import { setupAuth, toast } from "./auth.js";
+import { setupRefresh } from "./refresh.js";
 
 const ICONS = { 음악: "music-2", 엔터테인먼트: "clapperboard", 게임: "gamepad-2", 스포츠: "trophy", 요리: "chef-hat", 교육: "graduation-cap", 브이로그: "camera", 뉴스: "newspaper" };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const icons = () => createIcons({ icons: { Music2, Gamepad2, Trophy, ChefHat, GraduationCap, Camera, Newspaper, Clapperboard, ArrowUp, ArrowDown, Minus, X, LogIn, LogOut, Play } });
+const icons = () => createIcons({ icons: { Music2, Gamepad2, Trophy, ChefHat, GraduationCap, Camera, Newspaper, Clapperboard, ArrowUp, ArrowDown, Minus, X, LogIn, LogOut, Play, RefreshCw } });
 const link = (url, inner, cls = "") => (url ? `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${inner}</a>` : inner);
 
 const thumb = (v, cls = "") =>
@@ -179,3 +180,4 @@ $("foot-note").textContent = sample
 icons();
 setupMusic($("music-slot"), icons);
 setupAuth($("auth-slot"), icons);
+if (!sample) setupRefresh($("refresh-slot"), data.generatedAt, icons, toast);

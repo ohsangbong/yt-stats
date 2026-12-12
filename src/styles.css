@@ -229,6 +229,17 @@ a.feature-thumb, .row > a { display: block; }
 .toast { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); z-index: 50; background: var(--ink); color: var(--page); font-size: 14px; padding: 10px 16px; border-radius: 999px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.18); animation: toast-in 0.25s ease; }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, -6px); } }
 
+/* data refresh (hero) */
+.refresh { margin-top: 18px; display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); }
+.refresh:empty { display: none; }
+.refresh-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--link); font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 999px; cursor: pointer; font-variant-numeric: tabular-nums; transition: border-color 0.2s, background 0.2s; }
+.refresh-btn:hover:not(:disabled) { border-color: currentColor; background: var(--series-1-wash); }
+.refresh-btn:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.refresh-btn:disabled { color: var(--ink-3); cursor: default; }
+.refresh-btn[data-state="busy"] svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .refresh-btn[data-state="busy"] svg { animation: none; } }
+
 /* Suno embed dock */
 .music-dock { position: fixed; right: 20px; bottom: 20px; z-index: 30; width: 340px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.14); overflow: hidden; }
 .music-dock[hidden] { display: none; }
