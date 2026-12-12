@@ -1,7 +1,8 @@
 name: Daily refresh
 
-# Every morning 07:00 KST (22:00 UTC): collect YouTube data, let Codex check the run
-# (and fix the collector if it broke), then publish to GitHub Pages.
+# Every morning 07:00 KST (22:00 UTC): collect YouTube data and publish to GitHub Pages.
+# At 07:30 KST a Codex cloud scheduled task checks this run, fixes the collector via PR
+# if it broke, and DMs a report through the "Youtube통계" Slack app.
 on:
   schedule:
     - cron: "0 22 * * *"
@@ -18,8 +19,6 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      HAS_OPENAI: ${{ secrets.OPENAI_API_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -39,29 +38,8 @@ jobs:
           set -o pipefail
           npm run collect 2>&1 | tee collect.log
 
-      # Codex reads the log and the output, fixes scripts/collect.mjs if the run failed,
-      # and writes a short report. It runs without network access and never sees YT_API_KEY.
-      - name: Codex check
-        if: env.HAS_OPENAI == 'true'
-        id: codex
-        uses: openai/codex-action@v1
-        env:
-          COLLECT_OUTCOME: ${{ steps.collect.outcome }}
-        with:
-          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
-          prompt-file: .github/codex/daily-check.md
-          output-file: codex-report.md
-          permission-profile: ":workspace"
-
-      - name: Re-run collect after Codex fix
-        if: steps.collect.outcome == 'failure' && steps.codex.outcome == 'success'
-        env:
-          YT_API_KEY: ${{ secrets.YT_API_KEY }}
-        run: |
-          if git diff --quiet -- scripts/; then
-            echo "Codex made no code change; nothing to retry."; exit 1
-          fi
-          npm run collect
+      # The 07:30 KST check (and any fix PR + Slack report) is done by a Codex cloud
+      # scheduled task on the linked ChatGPT account — see .github/codex/daily-check.md.
 
       - name: Validate output
         run: |
@@ -79,8 +57,6 @@ jobs:
           {
             echo "## Daily refresh"
             echo "- collect: ${{ steps.collect.outcome }}"
-            echo "- codex: ${{ steps.codex.outcome || 'skipped (no OPENAI_API_KEY)' }}"
-            if [ -f codex-report.md ]; then echo; echo "### Codex report"; cat codex-report.md; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Commit data
