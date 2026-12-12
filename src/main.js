@@ -1,6 +1,6 @@
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./styles.css";
-import { createIcons, Music2, Gamepad2, Trophy, ChefHat, GraduationCap, Camera, Newspaper, Clapperboard, ArrowUp, ArrowDown, Minus, Play, Pause } from "lucide";
+import { createIcons, Music2, Gamepad2, Trophy, ChefHat, GraduationCap, Camera, Newspaper, Clapperboard, ArrowUp, ArrowDown, Minus, X } from "lucide";
 import { getDashboard, IS_SAMPLE } from "./data/source.js";
 import { compact, full, pct, signed } from "./format.js";
 import { drawDaily, drawCategories } from "./charts.js";
@@ -9,7 +9,7 @@ import { setupMusic } from "./music.js";
 const ICONS = { 음악: "music-2", 엔터테인먼트: "clapperboard", 게임: "gamepad-2", 스포츠: "trophy", 요리: "chef-hat", 교육: "graduation-cap", 브이로그: "camera", 뉴스: "newspaper" };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const icons = () => createIcons({ icons: { Music2, Gamepad2, Trophy, ChefHat, GraduationCap, Camera, Newspaper, Clapperboard, ArrowUp, ArrowDown, Minus, Play, Pause } });
+const icons = () => createIcons({ icons: { Music2, Gamepad2, Trophy, ChefHat, GraduationCap, Camera, Newspaper, Clapperboard, ArrowUp, ArrowDown, Minus, X } });
 
 const thumb = (v, cls = "") =>
   `<div class="thumb ${v.shorts ? "shorts" : ""} ${cls}" style="--h:${v.hue}"><i data-lucide="${ICONS[v.category]}"></i><span class="dur">${v.shorts ? "Shorts" : v.duration}</span></div>`;
