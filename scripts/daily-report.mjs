@@ -77,18 +77,24 @@ console.log(text);
 
 if (send) {
   const token = env.SLACK_BOT_TOKEN;
-  const channel = env.SLACK_NOTIFY_USER;
-  if (!token || !channel) {
-    console.error("SLACK_BOT_TOKEN / SLACK_NOTIFY_USER not set — message not sent.");
+  // DM to the user plus any channels (comma-separated ids or names, e.g. "C012…,youtube-stats")
+  const targets = [env.SLACK_NOTIFY_USER, ...(env.SLACK_NOTIFY_CHANNEL ?? "").split(",")].map((s) => s?.trim()).filter(Boolean);
+  if (!token || !targets.length) {
+    console.error("SLACK_BOT_TOKEN / SLACK_NOTIFY_USER / SLACK_NOTIFY_CHANNEL not set — message not sent.");
     process.exit(2);
   }
-  const r = await fetch("https://slack.com/api/chat.postMessage", {
-    method: "POST",
-    headers: { "content-type": "application/json; charset=utf-8", authorization: `Bearer ${token}` },
-    body: JSON.stringify({ channel, text, unfurl_links: false }),
-  });
-  const j = await r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}` }));
-  console.log(j.ok ? "Slack: sent" : `Slack: failed (${j.error})`);
-  if (!j.ok) process.exit(3);
+  let failed = 0;
+  for (const channel of targets) {
+    const r = await fetch("https://slack.com/api/chat.postMessage", {
+      method: "POST",
+      headers: { "content-type": "application/json; charset=utf-8", authorization: `Bearer ${token}` },
+      body: JSON.stringify({ channel, text, unfurl_links: false }),
+    });
+    const j = await r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}` }));
+    const label = channel.startsWith("U") ? "DM" : `channel ${channel}`;
+    console.log(j.ok ? `Slack ${label}: sent` : `Slack ${label}: failed (${j.error})`);
+    if (!j.ok) failed++;
+  }
+  if (failed) process.exit(3);
 }
 process.exitCode = healthy ? 0 : 1;
