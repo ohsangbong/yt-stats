@@ -1,0 +1,103 @@
+name: Daily refresh
+
+# Every morning 07:00 KST (22:00 UTC): collect YouTube data, let Codex check the run
+# (and fix the collector if it broke), then publish to GitHub Pages.
+on:
+  schedule:
+    - cron: "0 22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HAS_OPENAI: ${{ secrets.OPENAI_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Collect (YouTube Data API)
+        id: collect
+        continue-on-error: true
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+        run: |
+          set -o pipefail
+          npm run collect 2>&1 | tee collect.log
+
+      # Codex reads the log and the output, fixes scripts/collect.mjs if the run failed,
+      # and writes a short report. It runs without network access and never sees YT_API_KEY.
+      - name: Codex check
+        if: env.HAS_OPENAI == 'true'
+        id: codex
+        uses: openai/codex-action@v1
+        env:
+          COLLECT_OUTCOME: ${{ steps.collect.outcome }}
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          prompt-file: .github/codex/daily-check.md
+          output-file: codex-report.md
+          permission-profile: ":workspace"
+
+      - name: Re-run collect after Codex fix
+        if: steps.collect.outcome == 'failure' && steps.codex.outcome == 'success'
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+        run: |
+          if git diff --quiet -- scripts/; then
+            echo "Codex made no code change; nothing to retry."; exit 1
+          fi
+          npm run collect
+
+      - name: Validate output
+        run: |
+          node -e '
+            const d = require("./public/data/dashboard.json");
+            const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+            if (d.period.end !== today) throw new Error(`dashboard is for ${d.period.end}, expected ${today}`);
+            if (!(d.videos?.length >= 10)) throw new Error(`only ${d.videos?.length} videos`);
+            console.log(`OK: ${d.videos.length} videos, ${d.channels.length} channels, day ${d.status.historyDays}`);
+          '
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Daily refresh"
+            echo "- collect: ${{ steps.collect.outcome }}"
+            echo "- codex: ${{ steps.codex.outcome || 'skipped (no OPENAI_API_KEY)' }}"
+            if [ -f codex-report.md ]; then echo; echo "### Codex report"; cat codex-report.md; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/snapshots public/data scripts/collect.mjs
+          git diff --cached --quiet || git commit -m "Daily data $(TZ=Asia/Seoul date +%F)"
+          git push
+
+      - run: npm run build
+
+      - name: Publish to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: dist
+          publish_branch: gh-pages
+          force_orphan: true
+          commit_message: "Deploy daily refresh"
