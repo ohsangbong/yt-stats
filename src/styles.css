@@ -217,7 +217,11 @@ h1 { margin: 0; font-size: clamp(44px, 7vw, 80px); line-height: 1.05; font-weigh
   .channel-grid { grid-template-columns: 1fr; }
   .row { grid-template-columns: 36px 1fr 84px; }
   .row .thumb { display: none; }
-  .ad-link { aspect-ratio: 16 / 10; }
-  .ad-copy { max-width: 70%; justify-content: flex-start; padding-top: 28px; }
+  /* stack: copy on the photo's own background color, photo below, no overlap */
+  .ad-link { aspect-ratio: auto; display: flex; flex-direction: column; background: var(--ad-bg, #eee); }
+  .ad-link img { position: static; order: 2; height: auto; aspect-ratio: 16 / 9; object-position: 88% center; margin-top: -24px; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%); mask-image: linear-gradient(to bottom, transparent 0, #000 22%); }
+  .ad-link:hover img { transform: none; }
+  .ad-copy { order: 1; max-width: none; height: auto; padding: 26px 22px 4px; gap: 6px; }
+  .ad-copy strong { font-size: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
