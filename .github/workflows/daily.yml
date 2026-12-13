@@ -77,3 +77,15 @@ jobs:
           publish_branch: gh-pages
           force_orphan: true
           commit_message: "Deploy daily refresh"
+
+      # Manual refreshes (the site's "최신 데이터로 갱신" button) are announced in #youtube-stats.
+      # The 07:00 scheduled run is covered by the 07:30 morning report instead.
+      - name: Notify Slack channel
+        if: always() && github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_NOTIFY_CHANNEL: ${{ vars.SLACK_NOTIFY_CHANNEL }}
+          RESULT: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/notify-refresh.mjs
